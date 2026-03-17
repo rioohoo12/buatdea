@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BUAT DEA</title>
+    <style>
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: radial-gradient(
+          circle at top,
+          #ffd3d9 0%,
+          #ffe6f2 60%,
+          #ffecec 100%
+        );
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card {
+        width: min(420px, 90vw);
+        padding: 36px 32px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .emoji-row {
+        font-size: 3rem;
+        margin-bottom: 16px;
+      }
+
+      .title {
+        margin: 0;
+        font-size: 1.9rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: #331f2d;
+      }
+
+      .buttons {
+        margin-top: 28px;
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        min-width: 110px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        border: none;
+        font-size: 1rem;
+        cursor: pointer;
+        transition:
+          transform 120ms ease,
+          box-shadow 120ms ease;
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        user-select: none;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
+      }
+
+      .btn-yes {
+        background: linear-gradient(
+          135deg,
+          #ff4f92 0%,
+          #ff8a9b 60%,
+          #ffd6e2 100%
+        );
+        color: #2f1a2a;
+        text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+      }
+
+      .btn-no {
+        background: linear-gradient(
+          135deg,
+          #ffffff 0%,
+          #f7e9ee 60%,
+          #ffe2e8 100%
+        );
+        color: #8a2c49;
+      }
+
+      .hint {
+        margin-top: 22px;
+        font-size: 0.9rem;
+        color: #6b4c5a;
+        opacity: 0.85;
+      }
+
+      .confetti {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .confetti-piece {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: rgba(255, 80, 130, 0.85);
+        opacity: 0;
+        border-radius: 3px;
+        transform: translate3d(0, 0, 0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="emoji-row">😺 ❤️</div>
+      <h1 class="title">HAII DEA<br />Aku Sayang Kamuu</h1>
+      <div class="buttons">
+        <button class="btn btn-yes" id="yesBtn">Yes ❤️</button>
+        <button class="btn btn-no" id="noBtn">No 🙈</button>
+      </div>
+      <p class="hint">coba klikkk noooo</p>
+      <div class="confetti" id="confetti"></div>
+    </div>
+
+    <script>
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const confettiRoot = document.getElementById("confetti");
+
+      // Keep the "No" button moving around, making it hard to click.
+      function moveNoButton(random = true) {
+        const parentRect = noBtn.parentElement.getBoundingClientRect();
+        const cardRect = noBtn.closest(".card").getBoundingClientRect();
+
+        const maxX = cardRect.width - noBtn.offsetWidth - 16;
+        const maxY = cardRect.height - noBtn.offsetHeight - 16;
+
+        const nextX = random
+          ? Math.random() * maxX
+          : Math.min(Math.max(noBtn.offsetLeft + 100, 0), maxX);
+        const nextY = random
+          ? Math.random() * maxY
+          : Math.min(Math.max(noBtn.offsetTop + 40, 0), maxY);
+
+        noBtn.style.position = "relative";
+        noBtn.style.transform = `translate(${nextX - noBtn.offsetLeft}px, ${nextY - noBtn.offsetTop}px)`;
+      }
+
+      // Trigger the button to move when hovering or trying to click.
+      noBtn.addEventListener("mouseenter", () => moveNoButton());
+      noBtn.addEventListener("mousedown", (event) => {
+        // Avoid clicking by cancelling pointer-down if close enough.
+        event.preventDefault();
+        moveNoButton();
+      });
+
+      // The "Yes" button accepts immediately with a little celebration.
+      yesBtn.addEventListener("click", () => {
+        yesBtn.textContent = "💖 Yes! 💖";
+        yesBtn.disabled = true;
+        createConfetti();
+      });
+
+      function createConfetti() {
+        // simple confetti burst
+        for (let i = 0; i < 24; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.background = `hsl(${Math.random() * 340 + 10}, 90%, 65%)`;
+          piece.style.left = `${50 + (Math.random() - 0.5) * 80}%`;
+          piece.style.top = `${50 + (Math.random() - 0.5) * 80}%`;
+          confettiRoot.appendChild(piece);
+
+          const dx = (Math.random() - 0.5) * 280;
+          const dy = -200 + Math.random() * -180;
+          piece.animate(
+            [
+              { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+              {
+                transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 720 - 360}deg)`,
+                opacity: 0,
+              },
+            ],
+            {
+              duration: 1200 + Math.random() * 400,
+              easing: "cubic-bezier(0.25, 0.7, 0.5, 1)",
+              fill: "forwards",
+            },
+          ).onfinish = () => piece.remove();
+        }
+      }
+
+      // In case the user resizes the window, reset transform to keep layout consistent.
+      window.addEventListener("resize", () => {
+        noBtn.style.transform = "";
+      });
+    </script>
+  </body>
+</html>
